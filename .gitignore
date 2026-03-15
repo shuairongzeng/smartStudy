@@ -1,0 +1,44 @@
+# SmartStudy
+**node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.egg-info/
+dist/
+build/
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Models (too large for git)
+models/
+*.bin
+*.onnx
+*.ppn
+*.pt
+*.safetensors
+
+# Data
+server/data/knowledge_base/**/*.pdf
+server/data/knowledge_base/**/*.docx
+
+# Docker
+*.log
+
+# CCB
+.ccb_config/
+.spec-workflow/

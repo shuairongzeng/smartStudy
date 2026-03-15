@@ -1,0 +1,45 @@
+name: smart_study
+description: "SmartStudy - 小溪，儿童AI学习陪伴助手"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State management
+  flutter_riverpod: ^2.6.1
+
+  # Routing
+  go_router: ^14.8.1
+
+  # Network
+  dio: ^5.7.0
+  web_socket_channel: ^3.0.1
+
+  # Audio
+  record: ^5.2.0
+  just_audio: ^0.9.42
+
+  # Local storage
+  shared_preferences: ^2.3.4
+
+  # Animations
+  lottie: ^3.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/audio_cache/
+    - assets/animations/
+    - assets/images/

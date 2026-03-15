@@ -1,0 +1,93 @@
+services:
+  # LLM inference
+  vllm:
+    image: vllm/vllm-openai:latest
+    ports: ["8000:8000"]
+    volumes:
+      - ./models/qwen35:/models
+    command: >
+      --model /models/Qwen3.5-35B-A3B
+      --max-model-len 8192
+      --gpu-memory-utilization 0.80
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # STT server-side refinement
+  funasr:
+    image: registry.cn-hangzhou.aliyuncs.com/funasr/funasr:latest
+    ports: ["8001:8001"]
+    volumes:
+      - ./models/funasr:/models
+    restart: unless-stopped
+
+  # TTS
+  cosyvoice:
+    image: cosyvoice:latest
+    ports: ["9000:9000"]
+    volumes:
+      - ./models/cosyvoice:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # Vector database
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports: ["6333:6333"]
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  # Relational database
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: smartstudy
+      POSTGRES_USER: smartstudy
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-smartstudy123}
+    ports: ["5432:5432"]
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # Cache & session store
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    restart: unless-stopped
+
+  # Backend API
+  backend:
+    build: ./server
+    ports: ["8080:8080"]
+    depends_on: [vllm, funasr, cosyvoice, qdrant, postgres, redis]
+    environment:
+      - LLM_BASE_URL=http://vllm:8000/v1
+      - LLM_MODEL=Qwen3.5-35B-A3B
+      - STT_URL=http://funasr:8001
+      - TTS_PROVIDER=cosyvoice
+      - TTS_URL=http://cosyvoice:9000
+      - QDRANT_URL=http://qdrant:6333
+      - DATABASE_URL=postgresql+asyncpg://smartstudy:${DB_PASSWORD:-smartstudy123}@postgres:5432/smartstudy
+      - REDIS_URL=redis://redis:6379
+      - EMBEDDING_MODEL_PATH=/models/qwen-embedding-8b
+      - RERANKER_MODEL_PATH=/models/qwen-reranker-4b
+    volumes:
+      - ./models:/models
+      - ./data:/data
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
+  pg_data:
